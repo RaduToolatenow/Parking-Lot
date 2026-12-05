@@ -17,6 +17,8 @@
                 <th>License Plate</th>
                 <th>Parking Spot</th>
                 <th>Owner</th>
+                <th>Photo</th>
+                <th></th>
                 <th></th>
             </tr>
             </thead>
@@ -31,6 +33,15 @@
                     <td>${car.licensePlate}</td>
                     <td>${car.parkingSpot}</td>
                     <td>${car.ownerName}</td>
+                    <td>
+                        <img src="${pageContext.request.contextPath}/CarPhotos?id=${car.id}" width="48"/>
+                    </td>
+                    <td>
+                        <c:if test="${pageContext.request.isUserInRole('WRITE_CARS')}">
+                            <a class="btn btn-secondary"
+                               href="${pageContext.request.contextPath}/AddCarPhoto?id=${car.id}">Add photo</a>
+                        </c:if>
+                    </td>
                     <td>
                         <c:if test="${pageContext.request.isUserInRole('WRITE_CARS')}">
                             <a class="btn btn-secondary"
