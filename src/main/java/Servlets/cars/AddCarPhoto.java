@@ -1,25 +1,21 @@
-package Servlets;
+package Servlets.cars;
 
 import common.CarDto;
-import common.UserDto;
 import ejb.CarsBean;
-import ejb.UsersBean;
 import jakarta.inject.Inject;
-import jakarta.servlet.annotation.HttpConstraint;
-import jakarta.servlet.annotation.ServletSecurity;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.HttpConstraint;
+import jakarta.servlet.annotation.MultipartConfig;
+import jakarta.servlet.annotation.ServletSecurity;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
 
 import java.io.IOException;
-import java.util.List;
 
+@MultipartConfig
 @ServletSecurity(value = @HttpConstraint(rolesAllowed = {"WRITE_CARS"}))
-@WebServlet(name = "EditCar", value = "/EditCar")
-public class EditCar extends HttpServlet {
-
-    @Inject
-    UsersBean usersBean;
+@WebServlet(name = "AddCarPhoto", value = "/AddCarPhoto")
+public class AddCarPhoto extends HttpServlet {
 
     @Inject
     CarsBean carsBean;
@@ -27,26 +23,26 @@ public class EditCar extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        List<UserDto> users = usersBean.findAllUsers();
-        request.setAttribute("users", users);
-
         Long carId = Long.parseLong(request.getParameter("id"));
         CarDto car = carsBean.findById(carId);
         request.setAttribute("car", car);
 
-        request.getRequestDispatcher("/WEB-INF/pages/editCar.jsp").forward(request, response);
+        request.getRequestDispatcher("/WEB-INF/pages/cars/addCarPhoto.jsp").forward(request, response);
     }
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        String licensePlate = request.getParameter("license_plate");
-        String parkingSpot = request.getParameter("parking_spot");
-        Long userId = Long.parseLong(request.getParameter("owner_id"));
         Long carId = Long.parseLong(request.getParameter("car_id"));
 
-        carsBean.updateCar(carId, licensePlate, parkingSpot, userId);
+        Part filePart = request.getPart("file");
+        String fileName = filePart.getSubmittedFileName();
+        String fileType = filePart.getContentType();
+        long fileSize = filePart.getSize();
+        byte[] fileContent = new byte[(int) fileSize];
+        filePart.getInputStream().read(fileContent);
 
+        carsBean.addPhotoToCar(carId, fileName, fileType, fileContent);
         response.sendRedirect(request.getContextPath() + "/Cars");
     }
 }
