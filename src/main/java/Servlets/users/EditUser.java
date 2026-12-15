@@ -1,5 +1,6 @@
-package Servlets;
+package Servlets.users;
 
+import common.UserDto;
 import ejb.UsersBean;
 import jakarta.inject.Inject;
 import jakarta.servlet.ServletException;
@@ -12,8 +13,8 @@ import java.io.IOException;
 import java.util.Arrays;
 
 @ServletSecurity(value = @HttpConstraint(rolesAllowed = {"WRITE_USERS"}))
-@WebServlet(name = "AddUser", value = "/AddUser")
-public class AddUser extends HttpServlet {
+@WebServlet(name = "EditUser", value = "/EditUser")
+public class EditUser extends HttpServlet {
 
     @Inject
     UsersBean usersBean;
@@ -21,13 +22,19 @@ public class AddUser extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        request.setAttribute("userGroups", new String[]{"READ_CARS", "WRITE_CARS", "READ_USERS", "WRITE_USERS"});
-        request.getRequestDispatcher("/WEB-INF/pages/addUser.jsp").forward(request, response);
+        Long userId = Long.parseLong(request.getParameter("id"));
+        UserDto user = usersBean.findById(userId);
+        request.setAttribute("user", user);
+        request.setAttribute("userGroups",
+                new String[]{"READ_CARS", "WRITE_CARS", "READ_USERS", "WRITE_USERS", "INVOICING"});
+        request.setAttribute("selectedGroups", usersBean.findUserGroupsByUsername(user.getUsername()));
+        request.getRequestDispatcher("/WEB-INF/pages/users/editUser.jsp").forward(request, response);
     }
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        Long userId = Long.parseLong(request.getParameter("user_id"));
         String username = request.getParameter("username");
         String email = request.getParameter("email");
         String password = request.getParameter("password");
@@ -35,7 +42,7 @@ public class AddUser extends HttpServlet {
         if (userGroups == null) {
             userGroups = new String[0];
         }
-        usersBean.createUser(username, email, password, Arrays.asList(userGroups));
+        usersBean.updateUser(userId, username, email, password, Arrays.asList(userGroups));
         response.sendRedirect(request.getContextPath() + "/Users");
     }
 }

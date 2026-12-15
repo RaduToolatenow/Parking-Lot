@@ -51,9 +51,7 @@ public class CarsBean {
     public long countFreeParkingSpots(int totalSpots) {
         LOG.info("countFreeParkingSpots");
         try {
-            Long occupied = entityManager.createQuery(
-                            "SELECT COUNT(c) FROM Car c WHERE c.parkingSpot IS NOT NULL", Long.class)
-                    .getSingleResult();
+            Long occupied = entityManager.createQuery("SELECT COUNT(c) FROM Car c", Long.class).getSingleResult();
             return totalSpots - occupied;
         } catch (Exception ex) {
             throw new EJBException(ex);
